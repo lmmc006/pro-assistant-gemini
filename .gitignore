@@ -1,0 +1,26 @@
+# Configuración de Git para Gemini AI Extension
+
+# Extensiones de archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Directorios de desarrollo y backups
+backup_source/
+node_modules/
+dist/
+build/
+
+# Archivos de configuración local y secretos
+.env
+.env.local
+*.log
+
+# Archivos temporales de editores
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Gemini CLI / Agent memory (opcional si se usa en el mismo folder)
+.gemini/
+MEMORY.md

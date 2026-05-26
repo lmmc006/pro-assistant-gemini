@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Gemini Pro Assistant</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>✨ Gemini Pro</h1>
+      <div class="header-controls">
+        <div class="selector-group">
+          <select id="model-selector" class="model-selector">
+            <option value="">Cargando modelos...</option>
+          </select>
+          <label class="filter-label">
+            <input type="checkbox" id="show-all-models">
+            <span>Ver todos los modelos</span>
+          </label>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button id="open-sidepanel-btn" title="Abrir en Panel Lateral" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; transition: transform 0.2s ease;">📌</button>
+          <button id="clear-chat-btn" title="Borrar historial" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; transition: transform 0.2s ease;">🗑️</button>
+          <button id="settings-btn" title="Configurar API Key">⚙️</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="settings-view" class="view hidden">
+      <label for="api-key-input">Tu llave API de Gemini:</label>
+      <input type="password" id="api-key-input" placeholder="Pega tu API Key aquí...">
+      <button id="save-key-btn" class="primary-btn">Guardar Llave</button>
+      <p class="help-text">Tu llave se guardará de forma local y segura en tu propio navegador.</p>
+      
+      <p class="help-text" style="margin-top:20px; font-size: 0.75rem;">
+        Consigue una llave en <br> <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--primary);">Google AI Studio</a>
+      </p>
+      <button id="theme-toggle" class="primary-btn" style="margin-top: 20px; background-color: var(--surface-color); color: var(--text-main); border: 1px solid var(--border);">☀️/🌙 Cambiar Tema</button>
+    </div>
+
+    <div id="chat-view" class="view">
+      <div id="chat-history" class="chat-history">
+        <div class="message ai-msg">
+          ¡Hola! Soy tu asistente. ¿En qué te puedo ayudar hoy?
+        </div>
+      </div>
+      <!-- Footer Info -->
+      <div class="footer-info">
+        <p>Local-First Privacy • Not affiliated with Google LLC</p>
+      </div>
+      <div id="file-preview-container" class="file-preview-container hidden">
+        <span id="file-preview-name"></span>
+        <button id="remove-file-btn" title="Quitar archivo">✖</button>
+      </div>
+      <div class="input-area">
+        <textarea id="prompt-input" placeholder="Escribe tu pregunta..."></textarea>
+        <div id="translation-bar" class="translation-bar">
+          <button class="lang-btn" data-lang="Ingles">🇺🇸 EN</button>
+          <button class="lang-btn" data-lang="Español">🇪🇸 ES</button>
+          <button class="lang-btn" data-lang="Portugués">🇧🇷 PT</button>
+          <button class="lang-btn" data-lang="Trilogía">🌐 Trilogía</button>
+        </div>
+        <div class="input-actions">
+          <input type="file" id="file-upload" accept="image/*,application/pdf" hidden>
+          <button id="attach-btn" class="attach-btn" title="Adjuntar Archivo">📎 Imagen/PDF</button>
+          <button id="read-page-btn" class="attach-btn" title="Leer Página Web Actual">🌐 Leer Pestaña</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
