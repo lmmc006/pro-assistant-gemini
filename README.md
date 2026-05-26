@@ -18,33 +18,33 @@ This extension is built with a **"Local-First"** philosophy:
 
 ## 🚀 Features
 
-- **Panel Lateral Nativo**: Integración con la Side Panel API de Chrome para un acceso persistente y cómodo.
-- **Multimodalidad**: Soporte para adjuntar imágenes (vía selector o pegado directo) y archivos PDF.
-- **Contexto Web**: Capacidad de leer y analizar el contenido de la pestaña activa con un solo clic.
-- **Traducción Inteligente**: Accesos rápidos para traducción a Inglés, Español y Portugués, optimizados para velocidad.
-- **Privacidad Total**: Tu API Key se guarda localmente en tu navegador. No hay servidores intermedios.
-- **Temas Dinámicos**: Soporte completo para modo claro y oscuro.
+- **Native Side Panel**: Integrated with the Chrome Side Panel API for persistent and convenient access.
+- **Multimodal Support**: Support for attaching images (via selector or direct paste) and PDF files.
+- **Web Context**: Ability to read and analyze the content of the active tab with a single click.
+- **Smart Translation**: Quick shortcuts for translation to English, Spanish, and Portuguese, optimized for speed.
+- **Total Privacy**: Your API Key is stored locally in your browser. No intermediate servers are involved.
+- **Dynamic Themes**: Full support for light and dark modes.
 
-## 🛠️ Instalación para Desarrolladores
+## 🛠️ Developer Installation
 
-1. Clona este repositorio.
-2. Abre Chrome y ve a `chrome://extensions/`.
-3. Activa el **Modo de desarrollador** (esquina superior derecha).
-4. Haz clic en **Cargar extensión sin empaquetar**.
-5. Selecciona la carpeta raíz de este proyecto.
+1. Clone this repository.
+2. Open Chrome and go to `chrome://extensions/`.
+3. Enable **Developer mode** (top right corner).
+4. Click on **Load unpacked**.
+5. Select the root folder of this project.
 
-## ⚙️ Configuración
+## ⚙️ Configuration
 
-Para usar la extensión, necesitarás una API Key de Google AI Studio. Puedes obtenerla gratis en:
+To use the extension, you will need an API Key from Google AI Studio. You can get it for free at:
 [Google AI Studio - API Keys](https://aistudio.google.com/app/apikey)
 
-1. Abre la extensión.
-2. Haz clic en el ícono de engranaje (⚙️).
-3. Pega tu API Key y haz clic en "Guardar Llave".
+1. Open the extension.
+2. Click on the gear icon (⚙️).
+3. Paste your API Key and click "Save Key".
 
-## 📄 Licencia
+## 📄 License
 
-Este proyecto está bajo la **Apache License 2.0**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
+This project is licensed under the **Apache License 2.0**. See the [LICENSE](LICENSE) file for more details.
 
 ---
-Desarrollado con ❤️ para mejorar la productividad con IA.
+Developed with ❤️ to enhance productivity with AI.
