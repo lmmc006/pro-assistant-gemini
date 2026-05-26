@@ -36,7 +36,13 @@ document.addEventListener('DOMContentLoaded', () => {
       showAllCheckbox.checked = result.showAllModelsPref;
     }
 
-    if (result.geminiModelPref) savedModelPref = result.geminiModelPref;
+    // Sanitización preventiva: Si el modelo guardado es el obsoleto, limpiarlo
+    if (result.geminiModelPref && result.geminiModelPref.includes('flash-lite-preview')) {
+      savedModelPref = '';
+      chrome.storage.local.remove('geminiModelPref');
+    } else if (result.geminiModelPref) {
+      savedModelPref = result.geminiModelPref;
+    }
 
     // Dibujar historial viejo si existe
     if (result.geminiChatHistory && Array.isArray(result.geminiChatHistory)) {
@@ -233,10 +239,16 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // Guardamos solo los que sirven para texto
-      allAvailableModels = data.models.filter(m => 
-        m.supportedGenerationMethods && m.supportedGenerationMethods.includes("generateContent")
-      );
+      // Guardamos solo los que sirven para texto y no están obsoletos
+      allAvailableModels = data.models.filter(m => {
+        const canGenerate = m.supportedGenerationMethods && m.supportedGenerationMethods.includes("generateContent");
+        const nombreVisible = m.displayName || "";
+        const isNanoBanana = nombreVisible.includes('Nano Banana');
+        const isImageModel = m.name.includes('image');
+        const isDeprecated = m.name.includes('flash-lite-preview');
+        
+        return canGenerate && !isNanoBanana && !isImageModel && !isDeprecated;
+      });
       
       renderizarSelector();
     } catch (error) {
@@ -251,17 +263,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const showAll = showAllCheckbox.checked;
 
     const modelosFiltrados = allAvailableModels.filter(modelo => {
-      // 1. Filtro de exclusión: Bloquear modelos de imágenes (como Nano Banana 2)
-      const nombreVisible = modelo.displayName || "";
-      if (nombreVisible.includes('Nano Banana') || modelo.name.includes('image')) {
-        return false; // Lo ignoramos por completo
-      }
-
-      // 2. Si el usuario quiere ver "todos" los de texto
+      // 1. Si el usuario quiere ver "todos", ya vienen filtrados por capacidad de texto y obsolescencia
       if (showAll) return true; 
 
-      // 3. Filtro estricto normal: Solo dejar pasar los de la familia 3.1
-      return modelo.name.includes('gemini-3.1'); 
+      // 2. Filtro estricto normal: Dejar pasar familias estables (1.5 y 3.1)
+      return modelo.name.includes('gemini-1.5') || modelo.name.includes('gemini-3.1'); 
     });
 
     if (modelosFiltrados.length === 0) {
@@ -284,16 +290,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (savedModelPref && optionExists) {
       modelSelector.value = savedModelPref;
     } else {
-      // 2. Si no hay nada guardado, buscar el Flash Lite Preview para ponerlo por defecto
-      const liteOption = Array.from(modelSelector.options).find(opt => 
-        opt.value.toLowerCase().includes('flash-lite-preview')
+      // 2. Si no hay nada guardado, buscar un modelo 'pro' por defecto para el chat general
+      const proOption = Array.from(modelSelector.options).find(opt => 
+        opt.value.toLowerCase().includes('pro')
       );
       
-      if (liteOption) {
-        modelSelector.value = liteOption.value;
+      const flashOption = Array.from(modelSelector.options).find(opt => 
+        opt.value.toLowerCase().includes('flash')
+      );
+      
+      const defaultOption = proOption || flashOption;
+
+      if (defaultOption) {
+        modelSelector.value = defaultOption.value;
         // Guardarlo para la próxima vez
-        chrome.storage.local.set({ geminiModelPref: liteOption.value });
-        savedModelPref = liteOption.value;
+        chrome.storage.local.set({ geminiModelPref: defaultOption.value });
+        savedModelPref = defaultOption.value;
       } else if (modelSelector.options.length > 0) {
         // 3. Fallback: seleccionar el primero de la lista si falla lo anterior
         modelSelector.value = modelSelector.options[0].value;
@@ -365,10 +377,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Traduccion Inteligente (Overriding)
     let finalModel = modeloSeleccionado;
+    let finalLabel = modelSelector.options[modelSelector.selectedIndex]?.text || modeloSeleccionado;
     let textToSend = text;
+
+    // Bloqueo de seguridad: Si el modelo seleccionado es el obsoleto (caso extremo de caché), forzar fallback
+    if (finalModel.includes('flash-lite-preview')) {
+      finalModel = 'gemini-1.5-flash';
+      finalLabel = 'Gemini 1.5 Flash (Auto-Fallback)';
+    }
     
     if (targetLanguage) {
-      finalModel = 'gemini-3.1-flash-lite-preview';
+      // Buscar dinámicamente un modelo 'flash' entre los disponibles
+      // Prioridad: 3.1 Flash -> 1.5 Flash -> Cualquier Flash
+      const flashModelObj = allAvailableModels.find(m => m.name.includes('gemini-3.1') && m.name.toLowerCase().includes('flash'))
+                         || allAvailableModels.find(m => m.name.includes('gemini-1.5') && m.name.toLowerCase().includes('flash'))
+                         || allAvailableModels.find(m => m.name.toLowerCase().includes('flash'));
+      
+      if (flashModelObj) {
+        finalModel = flashModelObj.name.replace('models/', '');
+        finalLabel = flashModelObj.displayName || finalModel;
+      }
       
       let basePrompt = '';
       if (!text && currentAttachment) {
@@ -444,11 +472,7 @@ document.addEventListener('DOMContentLoaded', () => {
     addMessageToUI(text, 'user-msg', false, true, attachedToSave);
     promptInput.value = '';
 
-    let label = modelSelector.options[modelSelector.selectedIndex]?.text || modeloSeleccionado;
-    if (targetLanguage) {
-      label = 'Gemini 3.1 Flash Lite Preview';
-    }
-    const loadingId = addMessageToUI(`Pensando (${label})...`, 'ai-msg', true, false);
+    const loadingId = addMessageToUI(`Pensando (${finalLabel})...`, 'ai-msg', true, false);
 
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${finalModel}:generateContent?key=${currentApiKey}`;

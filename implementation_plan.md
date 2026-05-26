@@ -40,7 +40,11 @@ Se modificará la función `sendMessage()` en dos partes fundamentales:
     let textToSend = text;
     
     if (targetLanguage) {
-      finalModel = 'gemini-3.1-flash-lite-preview';
+      // Buscar dinámicamente un modelo 'flash'
+      const flashModelObj = allAvailableModels.find(m => m.name.includes('gemini-3.1') && m.name.toLowerCase().includes('flash')) 
+                         || allAvailableModels.find(m => m.name.toLowerCase().includes('flash'));
+      
+      finalModel = flashModelObj ? flashModelObj.name.replace('models/', '') : modeloSeleccionado;
       
       let basePrompt = '';
       if (!text && currentAttachment) {
